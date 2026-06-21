@@ -234,7 +234,7 @@ function HistologyThumb({ src, label }: { src: string; label: string }) {
   if (failed) {
     return (
       <div className="flex h-52 w-full items-center justify-center bg-foreground/[0.06] text-sm text-muted-foreground px-4 text-center">
-        {label} — image missing. Add PNG/JPG to public/histology-examples/
+        {label} sample image is not included in this portfolio version.
       </div>
     );
   }
@@ -646,6 +646,7 @@ export default function ImageAnalyzer() {
                     the Cognita team for evaluation and onboarding.
                   </p>
                 </div>
+                {HISTOLOGY_EXAMPLES.length > 0 && (
                 <div className="space-y-3">
                   <p className="text-xs font-medium text-foreground/70 uppercase tracking-wider">
                     Try sample histology slides — click to analyze
@@ -671,6 +672,7 @@ export default function ImageAnalyzer() {
                     ))}
                   </div>
                 </div>
+                )}
               </>
             )}
 
@@ -715,12 +717,9 @@ export default function ImageAnalyzer() {
 
               {mode === "general" && (
                 <div className="relative hidden min-h-[420px] overflow-hidden rounded-2xl bg-foreground/[0.025] ring-1 ring-foreground/10 lg:flex lg:items-center lg:justify-center">
-                  <img
-                    src="/upload-image.png"
-                    alt=""
-                    className="pointer-events-none h-[min(44vw,520px)] w-auto max-w-[92%] select-none object-contain opacity-25"
-                    draggable={false}
-                  />
+                  <div className="max-w-xs text-center text-sm leading-relaxed text-muted-foreground">
+                    Upload an image to generate a focused visual analysis.
+                  </div>
                 </div>
               )}
             </div>

@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import Image from "next/image";
 import { cn } from "@/lib/utils";
 
 export function Logo({
@@ -27,12 +26,9 @@ export function Logo({
         className={cn("relative grid place-items-center overflow-hidden", sizes.box)}
         aria-hidden
       >
-        <Image
-          src="/logo.png"
-          alt="Cognita logo"
-          fill
-          className="object-contain"
-        />
+        <span className="grid h-full w-full place-items-center rounded-full border border-primary/30 bg-gradient-to-br from-primary/20 via-foreground/[0.06] to-background text-[0.45em] font-semibold text-primary shadow-[0_0_24px_hsl(var(--primary)/0.18)]">
+          C
+        </span>
       </span>
       {showWord && (
         <span className={cn("font-display tracking-tight leading-none", sizes.text)}>

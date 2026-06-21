@@ -1,5 +1,4 @@
 "use client";
-import { VideoBg } from "@/components/marketing/video-bg";
 
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -11,7 +10,6 @@ import { Magnetic } from "@/components/motion/magnetic";
 export function CTA() {
   return (
     <section className="relative py-32">
-      <VideoBg src="/clip5.mp4" opacity={0.25} style={{ zIndex: -1 }} />
       <div className="mx-auto max-w-5xl px-8">
         <Reveal>
           <div className="relative overflow-hidden rounded-[40px] glass-strong p-12 md:p-20 text-center">

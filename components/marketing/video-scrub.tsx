@@ -3,122 +3,80 @@
 import Link from "next/link";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { VideoSection } from "@/components/marketing/video-section";
 import { motion } from "framer-motion";
+
+const sections = [
+  {
+    eyebrow: "Introducing Cognita",
+    title: "Everything you've ever written.",
+    body: "Documents, notes, ideas, and code scattered across a dozen apps. Cognita brings them into one connected workspace.",
+    align: "center",
+  },
+  {
+    eyebrow: "Pipeline I · Universal Ingestion",
+    title: "An intelligence that understands you.",
+    body: "Cognita reads your material and builds a semantic index for grounded search, answers, and exploration.",
+    align: "left",
+  },
+  {
+    eyebrow: "Pipeline II · Cognitive Mirror",
+    title: "Knowledge becomes a map.",
+    body: "Patterns emerge. Connections form between ideas you wrote months apart. Forgotten drafts resurface when they matter.",
+    align: "right",
+  },
+] as const;
 
 export function VideoScrub() {
   return (
     <>
-      {/* Section 1: Chaos */}
-      <VideoSection src="/clip1.mp4" minHeight="100vh">
-        <div className="flex flex-col items-center justify-center min-h-screen text-center px-8 pt-28 pb-16">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.2 }}
+      {sections.map((section) => (
+        <section
+          key={section.eyebrow}
+          className="relative min-h-screen overflow-hidden bg-background px-8 py-28"
+        >
+          <div className="pointer-events-none absolute inset-0 grid-faint opacity-30" />
+          <div className="pointer-events-none absolute inset-0 aurora-wash opacity-40" />
+          <div
+            className={`relative z-10 mx-auto flex min-h-[70vh] max-w-[1180px] flex-col justify-center ${
+              section.align === "right"
+                ? "items-end text-right"
+                : section.align === "center"
+                  ? "items-center text-center"
+                  : "items-start text-left"
+            }`}
           >
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 backdrop-blur px-4 py-1.5 text-[11px] tracking-[0.2em] uppercase text-white/80 mb-8">
-              <Sparkles className="h-3 w-3" />
-              Introducing Cognita
-            </span>
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.35 }}
+              transition={{ duration: 0.8 }}
+              className="max-w-3xl"
+            >
+              <span className="inline-flex items-center gap-2 rounded-full border border-foreground/15 bg-foreground/[0.04] px-4 py-1.5 text-[11px] uppercase tracking-[0.2em] text-foreground/65">
+                <Sparkles className="h-3 w-3" />
+                {section.eyebrow}
+              </span>
+              <h2 className="mt-8 h-display text-5xl font-normal leading-[1.1] md:text-7xl">
+                {section.title}
+              </h2>
+              <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/70 md:text-xl">
+                {section.body}
+              </p>
+            </motion.div>
+          </div>
+        </section>
+      ))}
 
-          <motion.h1
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.4 }}
-            className="text-white font-normal leading-[1.1]"
-            style={{ fontSize: "clamp(2.8rem, 7vw, 6rem)" }}
-          >
-            Everything you&apos;ve
-            <br />
-            <span className="italic text-white/85">ever written.</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.7 }}
-            className="mt-6 max-w-xl text-white/70 text-lg md:text-xl leading-relaxed"
-          >
-            Documents, notes, ideas, code — scattered across a dozen apps.
-            Cognita brings it all together.
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4 }}
-            className="absolute bottom-10 inset-x-0 flex flex-col items-center gap-2"
-          >
-            <div className="relative h-10 w-6 rounded-full border border-white/30">
-              <motion.span
-                className="absolute left-1/2 top-1.5 h-1.5 w-1.5 -translate-x-1/2 rounded-full bg-white/80"
-                animate={{ y: [0, 16, 0], opacity: [1, 0.2, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              />
-            </div>
-            <span className="text-[10px] uppercase tracking-[0.22em] text-white/50">scroll</span>
-          </motion.div>
-        </div>
-      </VideoSection>
-
-      {/* Section 2: AI appears */}
-      <VideoSection src="/clip2.mp4" minHeight="100vh">
-        <div className="flex flex-col items-start justify-center min-h-screen px-10 md:px-20 lg:px-32">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/55 mb-4">
-            Pipeline I · Universal Ingestion
-          </p>
-          <h2
-            className="text-white font-normal leading-[1.1]"
-            style={{ fontSize: "clamp(2.2rem, 5.5vw, 5rem)" }}
-          >
-            An intelligence
-            <br />
-            <span className="italic text-white/85">that understands you.</span>
-          </h2>
-          <p className="mt-6 max-w-lg text-white/70 text-lg leading-relaxed">
-            Cognita reads everything — PDFs, DOCX, code, screenshots, voice
-            notes — and builds a semantic index in seconds.
-          </p>
-        </div>
-      </VideoSection>
-
-      {/* Section 3: Bird / transformation */}
-      <VideoSection src="/clip3.mp4" minHeight="100vh">
-        <div className="flex flex-col items-end justify-center min-h-screen px-10 md:px-20 lg:px-32 text-right">
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/55 mb-4">
-            Pipeline II · Cognitive Mirror
-          </p>
-          <h2
-            className="text-white font-normal leading-[1.1]"
-            style={{ fontSize: "clamp(2.2rem, 5.5vw, 5rem)" }}
-          >
-            Knowledge
-            <br />
-            <span className="italic text-white/85">takes flight.</span>
-          </h2>
-          <p className="mt-6 max-w-lg text-white/70 text-lg leading-relaxed">
-            Patterns emerge. Connections form between ideas you wrote months
-            apart. Forgotten drafts resurface exactly when they matter.
-          </p>
-        </div>
-      </VideoSection>
-
-      {/* Section 4: Knowledge graph + CTA */}
-      <VideoSection src="/clip4.mp4" minHeight="100vh">
-        <div className="flex flex-col items-center justify-center min-h-screen text-center px-8">
-          <h2
-            className="text-white font-normal leading-[1.1]"
-            style={{ fontSize: "clamp(2.4rem, 6vw, 5.5rem)" }}
-          >
+      <section className="relative min-h-screen px-8 py-28">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-aurora opacity-20" />
+        <div className="relative z-10 mx-auto flex min-h-[70vh] max-w-[900px] flex-col items-center justify-center text-center">
+          <h2 className="h-display text-5xl font-normal leading-[1.1] md:text-7xl">
             Your second brain.
             <br />
-            <span className="italic text-white/85">Always one thought ahead.</span>
+            <span className="text-gradient italic">Always one thought ahead.</span>
           </h2>
-          <p className="mt-6 max-w-xl text-white/70 text-lg leading-relaxed">
-            A living knowledge graph that grows the more you think with it —
-            and quietly composes the idea you were about to have.
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-foreground/70">
+            A living knowledge graph that grows the more you think with it.
           </p>
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
             <Link href="/signup">
@@ -128,17 +86,13 @@ export function VideoScrub() {
               </Button>
             </Link>
             <Link href="#product">
-              <Button
-                variant="secondary"
-                size="xl"
-                className="bg-white/10 text-white border-white/20 hover:bg-white/20 shadow-xl"
-              >
+              <Button variant="secondary" size="xl">
                 See how it thinks
               </Button>
             </Link>
           </div>
         </div>
-      </VideoSection>
+      </section>
     </>
   );
 }

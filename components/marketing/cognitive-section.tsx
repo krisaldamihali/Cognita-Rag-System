@@ -1,5 +1,4 @@
 "use client";
-import { VideoBg } from "@/components/marketing/video-bg";
 
 import dynamic from "next/dynamic";
 import { motion, useScroll, useTransform } from "framer-motion";
@@ -44,7 +43,6 @@ export function CognitiveSection() {
 
   return (
     <section id="mirror" className="relative py-32" ref={ref}>
-      <VideoBg src="/clip4.mp4" opacity={0.25} style={{ zIndex: -1 }} />
       <div className="mx-auto max-w-[1180px] px-8">
         <Reveal className="max-w-3xl">
           <h2 className="mt-6 h-display text-5xl md:text-6xl font-normal">

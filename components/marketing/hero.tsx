@@ -1,5 +1,4 @@
 "use client";
-import { VideoBg } from "@/components/marketing/video-bg";
 
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -11,9 +10,6 @@ import { Magnetic } from "@/components/motion/magnetic";
 export function Hero() {
   return (
     <section className="relative pt-36 pb-28 md:pt-44 md:pb-40 overflow-hidden">
-      {/* looping video ambient background */}
-      <VideoBg src="/clip1.mp4" opacity={0.38} style={{ zIndex: -1 }} />
-
       {/* faint dot field */}
       <div className="pointer-events-none absolute inset-0 -z-0 opacity-40 dot-field" />
 

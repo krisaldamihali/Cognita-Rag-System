@@ -13,11 +13,6 @@ export function MarketingFooter() {
       </div>
 
       <div className="relative border-t border-border/60">
-        <img
-          src="/logo.png"
-          alt=""
-          className="pointer-events-none absolute left-[clamp(-3rem,-3vw,0.5rem)] top-[clamp(4.5rem,8vw,7rem)] z-0 h-[clamp(16rem,30vw,28rem)] w-auto select-none object-contain opacity-25 blur-[1px]"
-        />
         <div className="mx-auto max-w-[1180px] px-8 py-20">
           {/* enormous wordmark */}
           <motion.div

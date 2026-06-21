@@ -1,7 +1,6 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { VideoBg } from "@/components/marketing/video-bg";
 
 const stages = [
   {
@@ -33,7 +32,6 @@ const stages = [
 export function AssemblyScene() {
   return (
     <section id="assembly" className="relative py-32 overflow-hidden">
-      <VideoBg src="/clip2.mp4" opacity={0.35} />
       <div className="absolute inset-0 aurora-wash opacity-60 pointer-events-none" />
       <div className="absolute inset-0 grid-faint opacity-30 pointer-events-none" />
 
