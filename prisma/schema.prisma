@@ -1,0 +1,201 @@
+// Cognita — Database schema
+// SQLite for local dev. Swap provider to Postgres for production.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Identity & Accounts
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  passwordHash  String
+  name          String?
+  avatarUrl     String?
+  accountType   String   @default("INDIVIDUAL") // AccountType
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  organization      Organization?  @relation("OrgOwner")
+  memberships       Membership[]
+  documents         Document[]
+  conversations     Conversation[]
+  savedInterests    SavedInterest[]
+  cognitiveProfile  CognitiveProfile?
+  thoughtEvents     ThoughtEvent[]
+  ideas             Idea[]
+  knowledgeNodes    KnowledgeNode[]
+  sessions          Session[]
+}
+
+model Organization {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  ownerId     String   @unique
+  owner       User     @relation("OrgOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  memberships Membership[]
+}
+
+model Membership {
+  id              String   @id @default(cuid())
+  userId          String
+  organizationId  String
+  role            String   @default("MEMBER") // OWNER | ADMIN | MEMBER
+  createdAt       DateTime @default(now())
+  user            User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  @@unique([userId, organizationId])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Documents & Knowledge Base (Pipeline 1: RAG)
+// ─────────────────────────────────────────────────────────────────────────────
+
+model Document {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  mimeType    String
+  size        Int
+  sourcePath  String
+  contentHash String?
+  group       String?
+  summary     String?
+  status      String   @default("PROCESSING") // PROCESSING | READY | ERROR
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  chunks      Chunk[]
+  @@index([userId, group])
+  @@index([userId, contentHash])
+}
+
+model Chunk {
+  id          String   @id @default(cuid())
+  documentId  String
+  ordinal     Int
+  content     String
+  tokens      Int
+  // Embedding stored as JSON-encoded float[] for SQLite portability.
+  // In production this points to a vector DB record (Pinecone/Weaviate).
+  embedding   String?
+  metadata    String?  // JSON
+  document    Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  @@index([documentId, ordinal])
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String   @default("New conversation")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages  Message[]
+}
+
+model Message {
+  id              String   @id @default(cuid())
+  conversationId  String
+  role            String   // user | assistant | system
+  content         String
+  citations       String?  // JSON list of chunk refs
+  createdAt       DateTime @default(now())
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Pipeline 2: Cognitive Mirror
+// ─────────────────────────────────────────────────────────────────────────────
+
+model SavedInterest {
+  id          String   @id @default(cuid())
+  userId      String
+  sourceType  String   // message | document | idea | insight | chunk
+  sourceId    String
+  title       String
+  excerpt     String
+  tags        String?  // JSON
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, createdAt])
+}
+
+model CognitiveProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  writingStyle        String?  // JSON descriptor
+  reasoningPatterns   String?  // JSON
+  creativityVector    String?  // JSON embedding
+  dominantInterests   String?  // JSON
+  decisionStyle       String?  // JSON
+  updatedAt           DateTime @updatedAt
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model ThoughtEvent {
+  id          String   @id @default(cuid())
+  userId      String
+  kind        String   // idea | question | insight | decision | abandoned
+  title       String
+  content     String
+  embedding   String?
+  occurredAt  DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, occurredAt])
+}
+
+model Idea {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  description String
+  status      String   @default("ACTIVE") // ACTIVE | ARCHIVED | EVOLVED
+  parentId    String?
+  parent      Idea?    @relation("IdeaLineage", fields: [parentId], references: [id])
+  children    Idea[]   @relation("IdeaLineage")
+  createdAt   DateTime @default(now())
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model KnowledgeNode {
+  id          String   @id @default(cuid())
+  userId      String
+  label       String
+  kind        String   // concept | document | idea | project | person
+  weight      Float    @default(1.0)
+  metadata    String?
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fromEdges   KnowledgeEdge[] @relation("from")
+  toEdges     KnowledgeEdge[] @relation("to")
+}
+
+model KnowledgeEdge {
+  id          String   @id @default(cuid())
+  fromId      String
+  toId        String
+  relation    String   // related | derives | contradicts | extends
+  strength    Float    @default(0.5)
+  from        KnowledgeNode @relation("from", fields: [fromId], references: [id], onDelete: Cascade)
+  to          KnowledgeNode @relation("to",   fields: [toId],   references: [id], onDelete: Cascade)
+  @@unique([fromId, toId, relation])
+}
